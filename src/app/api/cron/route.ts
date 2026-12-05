@@ -1,0 +1,2 @@
+import { NextRequest,NextResponse } from "next/server"; import { syncVideos } from "@/lib/youtube";
+export async function GET(req:NextRequest){const secret=req.headers.get("authorization");if(!process.env.CRON_SECRET||secret!==`Bearer ${process.env.CRON_SECRET}`)return NextResponse.json({error:"Unauthorized"},{status:401});try{return NextResponse.json({synced:await syncVideos(),note:"Video metadata synced. Analytics history and AI proposals are not yet automatically generated in this MVP."});}catch(e:any){return NextResponse.json({error:e.message},{status:500});}}

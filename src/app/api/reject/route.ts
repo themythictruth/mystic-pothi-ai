@@ -1,0 +1,2 @@
+import { NextRequest,NextResponse } from "next/server"; import { isAuthed } from "@/lib/auth"; import { db } from "@/lib/supabase";
+export async function POST(req:NextRequest){if(!await isAuthed())return NextResponse.json({error:"Unauthorized"},{status:401});const f=await req.formData();await db().from("proposals").update({status:"rejected",reviewed_at:new Date().toISOString()}).eq("id",String(f.get("id"))).eq("status","pending");return NextResponse.redirect(new URL("/",req.url));}

@@ -1,0 +1,15 @@
+import Link from "next/link";
+import { isAuthed } from "@/lib/auth";
+import { db } from "@/lib/supabase";
+export const dynamic = "force-dynamic";
+export default async function Home() {
+ const ok = await isAuthed();
+ if (!ok) return <main className="wrap"><h1>MYSTIC POTHI AI</h1><p className="muted">Private YouTube Growth Agent dashboard</p><form action="/api/login" method="post" className="panel"><label>Dashboard password</label><p><input className="input" type="password" name="password" required /></p><button className="btn">Sign in</button></form></main>;
+ let videos:any[]=[]; let proposals:any[]=[];
+ try { const d=db(); const a=await d.from("videos").select("*").order("published_at",{ascending:false}).limit(100); videos=a.data||[]; const b=await d.from("proposals").select("*").order("created_at",{ascending:false}).limit(30); proposals=b.data||[]; } catch {}
+ return <main className="wrap"><div className="row"><div><h1>MYSTIC POTHI AI</h1><p className="muted">Your YouTube Growth Agent · Approval mode</p></div><div style={{marginLeft:"auto"}}><a className="btn secondary" href="/api/google/connect">Connect YouTube</a> <a className="btn" href="/api/sync">Sync videos</a></div></div>
+ <div className="grid"><div className="panel"><div className="metric">{videos.length}</div><div className="muted">Synced videos</div></div><div className="panel"><div className="metric">{proposals.filter(p=>p.status==="pending").length}</div><div className="muted">Pending approvals</div></div><div className="panel"><div className="metric">Daily</div><div className="muted">Monitoring schedule (GitHub Actions)</div></div></div>
+ <section className="panel"><h2>Video library</h2>{videos.length===0?<p className="muted">No videos yet. Connect YouTube, then click Sync videos.</p>:videos.map(v=><div className="row" key={v.video_id} style={{padding:"12px 0",borderBottom:"1px solid #293149"}}><div style={{flex:1}}><b>{v.title}</b><div className="muted">{v.video_id}</div></div><form action="/api/propose" method="post"><input type="hidden" name="videoId" value={v.video_id}/><button className="btn secondary">Generate SEO proposal</button></form></div>)}</section>
+ <section className="panel"><h2>Approval queue</h2>{proposals.length===0?<p className="muted">No proposals yet.</p>:proposals.map(p=><article key={p.id} className="panel"><div className="row"><b>{p.proposed_title}</b><span className="muted">{p.status}</span></div><p>{p.rationale}</p><details><summary>View description and tags</summary><p>{p.proposed_description}</p><p>{(p.proposed_tags||[]).join(", ")}</p></details>{p.status==="pending"&&<div className="row"><form action="/api/approve" method="post"><input type="hidden" name="id" value={p.id}/><button className="btn">Approve & publish</button></form><form action="/api/reject" method="post"><input type="hidden" name="id" value={p.id}/><button className="btn secondary">Reject</button></form></div>}</article>)}</section>
+ <form action="/api/logout" method="post"><button className="btn secondary">Sign out</button></form></main>;
+}

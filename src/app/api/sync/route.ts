@@ -1,0 +1,2 @@
+import { NextResponse } from "next/server"; import { isAuthed } from "@/lib/auth"; import { syncVideos } from "@/lib/youtube";
+export async function GET(req:Request){if(!await isAuthed())return NextResponse.json({error:"Unauthorized"},{status:401});try{return NextResponse.json({synced:await syncVideos()});}catch(e:any){return NextResponse.json({error:e.message},{status:500});}}

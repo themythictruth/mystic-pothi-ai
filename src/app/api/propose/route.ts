@@ -1,0 +1,2 @@
+import { NextRequest,NextResponse } from "next/server"; import { isAuthed } from "@/lib/auth"; import { generateProposal } from "@/lib/optimizer";
+export async function POST(req:NextRequest){if(!await isAuthed())return NextResponse.json({error:"Unauthorized"},{status:401});const f=await req.formData();try{await generateProposal(String(f.get("videoId")));return NextResponse.redirect(new URL("/",req.url));}catch(e:any){return NextResponse.json({error:e.message},{status:500});}}

@@ -1,0 +1,2 @@
+import { NextResponse } from "next/server"; import { isAuthed } from "@/lib/auth"; import { authUrl } from "@/lib/youtube";
+export async function GET(req:Request){if(!await isAuthed())return NextResponse.redirect(new URL("/",req.url));return NextResponse.redirect(authUrl());}
